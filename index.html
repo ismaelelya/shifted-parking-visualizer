@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore parking functions, their symmetric-function expansions, and Hamaker and Kim’s odd shifted parking triples.">
+  <title>Shifted parking functions</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script><script defer src="model.js"></script><script defer src="explorations.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header class="masthead"><a class="source-link" href="https://arxiv.org/abs/2405.02164v1" target="_blank" rel="noreferrer">Stanley’s paper <span>↗</span></a></header>
+<main>
+  <section class="intro"><div><p class="eyebrow">AN INTERACTIVE READING COMPANION</p><h1>Shifted parking<br><em>functions.</em></h1><p class="lede">A familiar parking problem. A new symmetric function.<br> Explore the formulas, and the combinatorial question between them.</p></div><div class="hero-equation"><span class="math">SH<sub>n</sub> = PF<sub>n</sub>(x/x)</span><span class="map-rule">p<sub>odd</sub> ↦ 2p<sub>odd</sub> &nbsp; · &nbsp; p<sub>even</sub> ↦ 0</span></div></section>
+  <div class="scope-note"><span class="note-label">A distinction to keep in view</span><span>Start with ordinary parking. Then compute its symmetric function and explore how <strong>Hamaker and Kim’s odd shifted triples</strong> count the coefficients of the shifted function.</span></div>
+  <nav class="view-tabs" aria-label="Explorations"><button data-view="parking" class="active" aria-pressed="true">Parking model</button><button data-view="ordinary" aria-pressed="false">Ordinary PF</button><button data-view="algebra" aria-pressed="false">Shifted SH</button><button data-view="triples" aria-pressed="false">Odd shifted triples</button><button data-view="paths" aria-pressed="false">Schröder paths</button><span class="chapter-ref" id="chapter-ref">THE PAPER · SECTION 4</span></nav>
+  <div class="workspace">
+    <aside class="controls panel">
+      <div class="control-heading"><span class="eyebrow">YOUR PARAMETERS</span><span class="degree-tag">n</span></div>
+      <label for="degree">Size of the problem</label><div class="degree-control"><button id="decrease" aria-label="Decrease degree">−</button><select id="degree" aria-label="Degree n"></select><button id="increase" aria-label="Increase degree">+</button></div>
+      <div class="quick"><button data-preset="3">Small example · 3</button><button data-preset="6">Paper example · 6</button></div>
+      <div id="parking-controls">
+        <label for="preferences">Preference sequence</label><input id="preferences" value="2, 1, 1, 3, 3" autocomplete="off" spellcheck="false"><p class="hint">Car i starts at a<sub>i</sub> and searches to the right. Use n integers between 1 and n.</p>
+        <div class="button-row"><button id="load-preferences" class="primary">Load sequence</button><button id="fail-example">Try a failure</button></div>
+        <label>Colors of the cars</label><div id="color-controls" class="color-controls"></div><p class="hint">Select a car to change its color. Colors leave the parking rule unchanged.</p>
+        <label for="speed">Animation speed</label><input id="speed" type="range" min="200" max="1400" step="100" value="700"><div class="range-labels"><span>Fast</span><span>Slow</span></div>
+      </div>
+      <div id="algebra-controls" hidden><label for="basis">Choose a basis</label><select id="basis"><option value="odd">Odd products · Vλ</option><option value="strict">Strict Schur P · Pλ</option><option value="power">Odd power sums · pλ</option><option value="naive">All row products · naive</option></select><p id="basis-hint" class="hint"></p><button id="download-data" class="outline full">Download this expansion</button></div>
+      <div id="ordinary-controls" hidden></div>
+      <div id="triples-controls" hidden></div>
+      <div id="paths-controls" hidden><label for="path-input">Steps of the path</label><input id="path-input" spellcheck="false"><p class="hint">N = north, E = east, D = diagonal. Stay above y = x and finish at (n, n).</p><div class="button-row"><button id="load-path" class="primary">Draw path</button><button id="random-path">Random path</button></div><button id="animate-path" class="outline full">Animate path</button></div>
+      <p id="input-error" class="input-error" role="alert"></p>
+      <div class="stat-stack"><div><span>Scalar-product dimension</span><strong id="dimension"></strong><small>2<sup>n</sup>(n + 1)<sup>n − 1</sup></small></div><div><span>Large Schröder number</span><strong id="schroeder"></strong><small>r<sub>n</sub> = sum of odd-product coefficients</small></div></div>
+    </aside>
+    <div class="exploration">
+      <section id="parking-view">
+        <div class="panel stage"><div class="panel-top"><div><p class="eyebrow">THE NAIVE COLORED MODEL</p><h2>A one-way street</h2></div><span id="parking-result" class="badge"></span></div><svg id="parking-svg" viewBox="0 0 900 310" role="img" aria-label="Animated parking street"></svg><div class="playback"><div class="button-row"><button id="play" class="primary">Play</button><button id="step">Step</button><button id="reset">Reset</button></div><span id="step-count" class="mono"></span></div><p id="parking-status" class="status" aria-live="polite"></p></div>
+        <div class="two-up"><div class="panel"><p class="eyebrow">THE SORTED CRITERION</p><h3>Does every car fit?</h3><div id="criterion" class="criterion"></div><p class="hint">Sort the preferences: parking succeeds exactly when b<sub>i</sub> ≤ i for every i.</p></div><div class="panel"><p class="eyebrow">STANLEY’S NAIVE BLOCK</p><h3>What stays fixed?</h3><div id="block-key"></div><p id="block-size" class="block-size"></p><p class="hint">Fix multiplicities and the color of the leftmost occurrence of each value.</p></div></div>
+        <div class="panel block-panel"><div class="panel-top"><div><p class="eyebrow">A SMALL WINDOW INTO THE BLOCK</p><h3>Same multiplicities. Same first colors.</h3></div><span id="member-count" class="mono"></span></div><div id="block-members" class="block-members"></div></div>
+      </section>
+      <section id="ordinary-view" hidden>
+        <div class="panel">
+          <h2 id="ordinary-heading"></h2>
+          <p>Permute the car labels. A preference list is fixed if its entries are constant on each cycle of the permutation. In circular parking, exactly one of the <i>n</i> + 1 rotations leaves the last space empty, giving (n + 1)<sup>ℓ − 1</sup> fixed lists for a permutation with ℓ cycles.</p>
+          <div class="table-scroll" role="region" aria-labelledby="fixed-table-caption" tabindex="0">
+            <table class="math-table"><caption id="fixed-table-caption">Fixed lists and power-sum coefficients</caption>
+              <thead><tr><th scope="col">Cycle type λ</th><th scope="col">A permutation</th><th scope="col">Fixed lists</th><th scope="col">z<sub>λ</sub></th><th scope="col">[p<sub>λ</sub>] PF<sub>n</sub></th></tr></thead>
+              <tbody id="fixed-rows"></tbody>
+            </table>
+          </div>
+          <p class="hint">z<sub>λ</sub> = ∏<sub>j≥1</sub> j<sup>m<sub>j</sub></sup>m<sub>j</sub>!, where m<sub>j</sub> counts parts equal to j. Divide the fixed-list count by z<sub>λ</sub>.</p>
+          <p id="fixed-example" class="worked-note"></p>
+        </div>
+        <div class="panel">
+          <h3>From sorted lists to h<sub>λ</sub></h3>
+          <p>Each sorted parking list represents one orbit under relabeling. Its positive preference multiplicities form the shape λ. The orbit contributes one h<sub>λ</sub>.</p>
+          <div class="table-scroll" role="region" aria-labelledby="orbit-table-caption" tabindex="0">
+            <table class="math-table"><caption id="orbit-table-caption">Orbits and complete homogeneous coefficients</caption>
+              <thead><tr><th scope="col">Shape λ</th><th scope="col">One sorted list</th><th scope="col">Orbits = [h<sub>λ</sub>] PF<sub>n</sub></th></tr></thead>
+              <tbody id="orbit-rows"></tbody>
+            </table>
+          </div>
+          <p class="hint">For shape λ, the orbit count is n! divided by (n + 1 − ℓ)! and by each m<sub>j</sub>!.</p>
+        </div>
+        <div class="panel">
+          <h3>Two expansions of PF<sub>n</sub></h3>
+          <div class="expansion-output"><h4>Power sums</h4><div id="ordinary-power" class="polynomial" tabindex="0"></div></div>
+          <div class="expansion-output"><h4>Complete homogeneous functions</h4><div id="ordinary-h" class="polynomial" tabindex="0"></div></div>
+          <p class="worked-note">To shift the power-sum expansion, double each odd factor and drop each term with an even factor. <button type="button" id="open-shifted">See the shifted power sums</button></p>
+        </div>
+      </section>
+      <section id="algebra-view" hidden>
+        <div class="panel"><div class="panel-top"><div><p class="eyebrow" id="theorem-label"></p><h2 id="expansion-title" tabindex="-1"></h2></div><span id="term-count" class="badge neutral"></span></div><div id="formula" class="formula"></div><div id="polynomial" class="polynomial"></div><p id="expansion-scope" class="hint"></p>
+          <p id="shift-power-example" class="worked-note" hidden>At n = 3, the term 2p<sub>2</sub>p<sub>1</sub> disappears. The term (8/3)p<sub>1</sub><sup>3</sup> becomes (64/3)p<sub>1</sub><sup>3</sup>, and (1/3)p<sub>3</sub> becomes (2/3)p<sub>3</sub>.</p>
+          <button id="odd-triple-link" type="button" hidden>Explore the triples counted by c<sub>λ</sub></button></div>
+        <div class="panel chart-panel"><div class="panel-top"><div><p class="eyebrow">COEFFICIENTS BY PARTITION</p><h3>Select a term to inspect it</h3></div><label class="inline-label"><input type="checkbox" id="log-scale"> Log scale</label></div><div id="coefficient-chart" class="coefficient-chart"></div></div>
+        <div class="panel selected-panel"><div><p class="eyebrow" id="selected-kind">SELECTED ODD PARTITION</p><h3 id="selected-partition"></h3><svg id="partition-svg" viewBox="0 0 400 200" role="img" aria-label="Diagram of the selected partition"></svg></div><div id="term-detail" class="term-detail"></div></div>
+      </section>
+      <section id="triples-view" hidden>
+        <div class="panel triple-panel">
+          <div class="panel-top"><h2>Build a sorted odd shifted triple</h2><span class="badge neutral" id="triple-degree"></span></div>
+          <p>In Hamaker and Kim’s model, the triple records a sorted parking list <i>b</i>, a product of car signs for each preference <span aria-label="sigma bar">σ̄</span>, and a partial matching τ of preference values. Every preference that appears must appear an odd number of times.</p>
+          <label for="triple-example">Worked example</label>
+          <select id="triple-example">
+            <option value="degree3">Degree 3 · all three preferences appear</option>
+            <option value="degree5">Degree 5 · preference 2 is missing</option>
+            <option value="nested">Degree 4 · two nested arcs</option>
+          </select>
+          <h3><i>b</i> and σ · Preferences and car signs</h3>
+          <div id="triple-signs" class="triple-signs"></div>
+          <h3>σ̄ and τ · Sign products and matching</h3>
+          <svg id="triple-svg" viewBox="0 0 360 138" role="img" aria-labelledby="triple-svg-title"></svg>
+          <label for="triple-matching">Matching τ</label>
+          <select id="triple-matching"></select>
+          <p id="triple-summary" class="triple-summary"></p>
+          <ul id="triple-checks" class="triple-checks"></ul>
+          <p id="triple-status" class="worked-note" role="status"></p>
+        </div>
+        <div class="panel">
+          <h3>How the triples give c<sub>λ</sub></h3>
+          <p>Each valid sorted triple contributes one copy of V<sub>λ</sub>, where λ is the shape of <i>b</i>. All valid sorted triples of that shape together give c<sub>λ</sub>.</p>
+          <p id="triple-count"></p>
+        </div>
+        <div class="panel" id="direct-count">
+          <h3>Open question · A direct count of c<sub>λ</sub></h3>
+          <p>Hamaker and Kim proved that c<sub>λ</sub> counts these sorted triples. In Problem 4.1 they ask for a direct combinatorial proof of the product formula, by counting the triples of a prescribed odd shape.</p>
+          <a href="https://arxiv.org/html/2505.10763v1#S4.SS1" target="_blank" rel="noreferrer">Hamaker and Kim, Problem 4.1</a>
+        </div>
+      </section>
+      <section id="paths-view" hidden><div class="panel"><div class="panel-top"><div><p class="eyebrow">THE COEFFICIENT SUM</p><h2>Large Schröder paths</h2></div><span class="badge neutral" id="path-count"></span></div><svg id="path-svg" viewBox="0 0 650 490" role="img" aria-label="Schröder path above the diagonal"></svg><p id="path-status" class="status" aria-live="polite"></p></div><div class="panel explanation"><h3>Why these paths are here</h3><p>They count r<sub>n</sub>, the sum of the coefficients in the odd-product expansion of SH<sub>n</sub>. Their generating function satisfies R(t) = 1 + tR(t) + tR(t)².</p><p class="hint">Hamaker and Kim’s sorted odd shifted triples refine this total by shape. Their Problem 4.1 asks for a direct count at each fixed shape.</p></div></section>
+    </div>
+  </div>
+  <section class="reading-note" id="references" aria-labelledby="references-heading">
+    <h2 id="references-heading">References</h2>
+    <ol class="reference-list">
+      <li>Catherine H. Yan. <cite>Parking Functions</cite>. Chapter 13 in <i>Handbook of Enumerative Combinatorics</i>, edited by Miklós Bóna, CRC Press, 2015. <a href="https://people.tamu.edu/~huafei-yan/Files/Yan-Final-Own-Copy.pdf">Chapter PDF</a></li>
+      <li>Richard P. Stanley. <cite>A Shifted Parking Function Symmetric Function</cite>. arXiv:2405.02164, 2024. <a href="https://arxiv.org/abs/2405.02164">Paper</a></li>
+      <li>Zachary Hamaker and Jesse Kim. <cite>Odd Shifted Parking Functions</cite>. <i>Advances in Mathematics</i> 494 (2026), 110941. <a href="https://arxiv.org/abs/2505.10763">Paper</a></li>
+    </ol>
+  </section>
+</main>
+<section class="companion-files" aria-label="Download the seminar materials"><span>THE SEMINAR MATERIALS</span><a href="reports/final-report.pdf">Final report</a><a href="downloads/shifted_parking.ipynb" download>SageMath notebook</a></section>
+<footer><span>Prepared for Ismael El Yassini’s combinatorics seminar. Vibecoded with Codex.</span><span>Exact data checked with SageMath.</span></footer>
+</body></html>
